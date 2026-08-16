@@ -1,0 +1,332 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TripBuddy - AI Powered Travel Agent</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+</head>
+<body>
+    <header class="site-header">
+        <div class="container navbar">
+            <a class="brand" href="#landing-page">
+                <div class="brand-mark">T</div>
+                <span class="brand-text">TripBuddy</span>
+            </a>
+            <div class="nav-actions">
+                <button type="button" class="secondary-btn" onclick="showForm()">+ Create Trip</button>
+                <button type="button" class="primary-btn" onclick="showLogin()">Login</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section id="landing-page" class="hero">
+            <span class="hero-badge">✨ TripBuddy AI travel planning</span>
+            <h1 class="hero-title">Design your dream <span class="gradient-text">getaway in seconds.</span></h1>
+            <p class="hero-copy">Plan routes with Google Maps, choose your destination and transportation, and let Gemini AI build a tailored itinerary with smart routing for flights, trains, buses, and more.</p>
+            <button class="hero-cta" type="button" onclick="showForm()">Plan Smart Routes →</button>
+
+            <div class="features" role="list">
+                <button type="button" class="feature-card" data-feature="google-maps" aria-label="Google Maps feature">
+                    <div class="feature-icon">🗺️</div>
+                    <p class="feature-label">Google Maps</p>
+                    <p class="feature-desc">Interactive route planning</p>
+                </button>
+                <button type="button" class="feature-card" data-feature="budget-control" aria-label="Budget Control feature">
+                    <div class="feature-icon">💰</div>
+                    <p class="feature-label">Budget Control</p>
+                    <p class="feature-desc">Cost-effective travel options</p>
+                </button>
+                <button type="button" class="feature-card" data-feature="multi-modal" aria-label="Multi-Modal feature">
+                    <div class="feature-icon">🚆</div>
+                    <p class="feature-label">Multi-Modal</p>
+                    <p class="feature-desc">Flights, trains, buses & more</p>
+                </button>
+            </div>
+
+            <div id="feature-detail" class="feature-detail hidden" aria-live="polite">
+                <div class="feature-detail-header">
+                    <div>
+                        <h3 id="feature-detail-title">Feature details</h3>
+                        <p id="feature-detail-summary" class="feature-detail-summary">Tap any feature card to see the full planning process and next steps.</p>
+                    </div>
+                    <button type="button" class="feature-close" onclick="hideFeatureDetail()">Close</button>
+                </div>
+                <div id="feature-detail-content" class="feature-detail-content"></div>
+            </div>
+        </section>
+
+        <section id="google-maps-page" class="section hidden">
+            <div class="form-panel">
+                <div class="section-header">
+                    <div>
+                        <h2>Google Maps Route Planner</h2>
+                        <p>Use the dedicated map planner page for route search, distance, and route visualization.</p>
+                    </div>
+                    <button type="button" class="secondary-btn" onclick="hideGoogleMapsPage()"></button>
+                </div>
+
+                <div class="route-planner">
+                    <h3>Route Finder</h3>
+                    <div class="route-search">
+                        <div class="search-field">
+                            <label for="origin">From (Starting Point)</label>
+                            <input id="origin" type="text" placeholder="Enter starting location">
+                        </div>
+                        <div class="search-field">
+                            <label for="destination-route">To (Destination)</label>
+                            <input id="destination-route" type="text" placeholder="Enter destination">
+                        </div>
+                        <button class="route-btn" id="route-btn" type="button" onclick="calculateRoute()">Find Route</button>
+                    </div>
+                    <div id="route-info" class="route-info hidden">
+                        <div class="route-details">
+                            <h4>Route Information</h4>
+                            <div id="route-summary"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="map-container" class="map-container hidden">
+                    <div id="map" class="map"></div>
+                </div>
+                <div class="bottom-back-wrap">
+                    <button type="button" class="primary-btn bottom-back-btn" onclick="hideGoogleMapsPage()">Go Back</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="budget-page" class="section hidden">
+            <div class="form-panel budget-panel">
+                <div class="section-header">
+                    <div>
+                        <h2>Budget Control</h2>
+                        <p>Plan your trip budget on a dedicated page. Select days, travel style, and transport to get a complete cost estimate.</p>
+                    </div>
+                    <button type="button" class="secondary-btn" onclick="hideBudgetPage()"></button>
+                </div>
+
+                <div class="budget-form">
+                    <div class="field">
+                        <label for="budget-destination">Destination</label>
+                        <input id="budget-destination" type="text" placeholder="E.g. Pune, Mumbai, Ooty">
+                    </div>
+                    <div class="field">
+                        <label for="budget-days">Trip days</label>
+                        <input id="budget-days" type="number" min="1" max="10" value="3">
+                    </div>
+                    <div class="field">
+                        <label for="budget-plan">Travel style</label>
+                        <select id="budget-plan">
+                            <option value="budget">Budget</option>
+                            <option value="moderate" selected>Moderate</option>
+                            <option value="luxury">Luxury</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="budget-transport">Primary transport</label>
+                        <select id="budget-transport">
+                            <option value="any">Any</option>
+                            <option value="flight">Flight</option>
+                            <option value="train">Train</option>
+                            <option value="bus">Bus</option>
+                            <option value="car">Car rental</option>
+                        </select>
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="submit-btn" onclick="calculateBudgetEstimate()">Estimate Budget</button>
+                    </div>
+                    <div id="budget-result" class="feature-result"></div>
+                </div>
+                <div class="bottom-back-wrap">
+                    <button type="button" class="primary-btn bottom-back-btn" onclick="hideBudgetPage()">Go Back</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="multi-modal-page" class="section hidden">
+            <div class="form-panel budget-panel">
+                <div class="section-header">
+                    <div>
+                        <h2>Multi-Modal Planner</h2>
+                        <p>Compare flight, train, bus, and car route prices with your preferred origin and destination.</p>
+                    </div>
+                    <button type="button" class="secondary-btn" onclick="hideMultiModalPage()"></button>
+                </div>
+
+                <div class="budget-form">
+                    <div class="field">
+                        <label for="origin-multi">From (Starting Point)</label>
+                        <input id="origin-multi" type="text" placeholder="Enter starting location">
+                    </div>
+                    <div class="field">
+                        <label for="destination-multi">To (Destination)</label>
+                        <input id="destination-multi" type="text" placeholder="Enter destination">
+                    </div>
+                    <div class="field">
+                        <label for="multi-modal-mode">Route type</label>
+                        <select id="multi-modal-mode">
+                            <option value="flight">Flight</option>
+                            <option value="train" selected>Train</option>
+                            <option value="bus">Bus</option>
+                            <option value="car">Car rental</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="multi-modal-days">Travel days</label>
+                        <input id="multi-modal-days" type="number" min="1" max="10" value="1">
+                    </div>
+                    <div class="button-group">
+                        <button type="button" class="submit-btn" onclick="calculateMultiModalEstimate()">Calculate Route Cost</button>
+                    </div>
+                    <div id="multi-modal-result" class="feature-result"></div>
+                </div>
+                <div class="bottom-back-wrap">
+                    <button type="button" class="primary-btn bottom-back-btn" onclick="hideMultiModalPage()">Go Back</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="destination-grid">
+                <article class="destination-card" onclick="selectDestination('Pune')">
+                    <h4>Pune, India</h4>
+                    <p>Historic forts, vibrant cafés, hill station gateway, and modern city comfort.</p>
+                </article>
+                <article class="destination-card" onclick="selectDestination('Mumbai')">
+                    <h4>Mumbai, India</h4>
+                    <p>Iconic landmarks, seaside promenades, Bollywood energy, and bustling street food.</p>
+                </article>
+                <article class="destination-card" onclick="selectDestination('Mysuru')">
+                    <h4>Mysuru, India</h4>
+                    <p>Palace heritage, serene gardens, spice markets, and royal cultural experiences.</p>
+                </article>
+                <article class="destination-card" onclick="selectDestination('Ooty')">
+                    <h4>Ooty, India</h4>
+                    <p>Cool hill station charm, tea gardens, lakeside views, and mountain rail adventures.</p>
+                </article>
+            </section>
+
+        <section id="form-page" class="section hidden">
+            <div class="form-panel">
+                <div class="section-header">
+                    <div>
+                        <h2>Plan Your Smart Route</h2>
+                        <p>Choose your destination, travel preferences, and let TripBuddy create an optimized itinerary with transportation guidance for flights, trains, buses, and more.</p>
+                    </div>
+                    <button type="button" class="secondary-btn" onclick="hideForm()"></button>
+                </div>
+
+                <!-- Trip Planning Form -->
+                <div class="trip-form-section">
+                    <h3>🎯 Create Your Itinerary</h3>
+                    <form id="trip-form">
+                    <div class="field">
+                        <label for="destination">Destination</label>
+                        <input id="destination" name="destination" type="text" placeholder="E.g. Pune, Mumbai, Mysore, Otty" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="days">How many days?</label>
+                        <input id="days" name="days" type="number" min="1" max="10" value="3" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="transport">Preferred Transportation</label>
+                        <select id="transport" name="transport" required>
+                            <option value="any">Any (Smart Routes)</option>
+                            <option value="flight">✈️ Airplane</option>
+                            <option value="train">🚆 Train</option>
+                            <option value="bus">🚌 Bus</option>
+                            <option value="car">🚗 Car Rental</option>
+                            <option value="mixed">🚶 Mixed/Local Transport</option>
+                        </select>
+                    </div>
+
+                    <div class="field">
+                        <label for="budget">Budget Level</label>
+                        <select id="budget" name="budget" required>
+                            <option value="budget">💰 Budget</option>
+                            <option value="moderate">💳 Moderate</option>
+                            <option value="luxury">💎 Luxury</option>
+                        </select>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="submit-btn" type="submit">Generate Smart Route</button>
+                        <button class="secondary-btn" type="button" id="go-back"></button>
+                    </div>
+                </form>                </div>
+                <div id="form-status" class="status-card"></div>
+                <div id="result-card" class="status-card">
+                    <h3>Your itinerary</h3>
+                    <div id="result-text" class="itinerary-output"></div>
+                    <div class="result-actions">
+                        <button class="secondary-btn save-btn" type="button" id="save-trip-btn">Save Plan</button>
+                        <button class="secondary-btn copy-btn" type="button" id="copy-trip-btn">Copy Itinerary</button>
+                        <button class="secondary-btn" type="button" id="reset-trip-btn">Reset Form</button>
+                    </div>
+                </div>
+                <div id="saved-trips" class="saved-trips-card hidden">
+                    <h3>Saved Trips</h3>
+                    <div id="saved-trip-list"></div>
+                </div>
+                <div class="bottom-back-wrap">
+                    <button type="button" class="primary-btn bottom-back-btn" onclick="hideForm()">Go Back</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="login-page" class="section hidden">
+            <div class="login-panel">
+                <div class="section-header">
+                    <div>
+                        <h2 id="login-title">Welcome Back</h2>
+                        <p id="login-subtitle">Sign in to access your saved trips and preferences.</p>
+                    </div>
+                    <button type="button" class="secondary-btn" onclick="hideLogin()"></button>
+                </div>
+
+                <form id="login-form">
+                    <div class="login-field">
+                        <label for="username">Username</label>
+                        <input id="username" name="username" type="text" placeholder="Enter your username" required>
+                    </div>
+
+                    <div class="login-field">
+                        <label for="password">Password</label>
+                        <input id="password" name="password" type="password" placeholder="Enter your password" required>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="submit-btn" type="submit" id="login-submit-btn">Sign In</button>
+                        <button class="secondary-btn" type="button" onclick="hideLogin()">Cancel</button>
+                    </div>
+                </form>
+
+                <p style="text-align: center; margin-top: 1rem;">
+                    Don't have an account? <a href="javascript:void(0)" onclick="toggleSignup()" id="signup-link">Sign up</a>
+                </p>
+
+                <div id="login-status" class="status-card"></div>
+                <div class="bottom-back-wrap">
+                    <button type="button" class="primary-btn bottom-back-btn" onclick="hideLogin()">Go Back</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+    
+    </footer>
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script src="/static/js/airportModel.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
